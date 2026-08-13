@@ -1,0 +1,112 @@
+/* Full-screen game background + layout for the scoreboard/stage/hint stack */
+.game {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-image: url('./images/background.svg');
+  background-size: cover;
+  background-position: center;
+  padding: 1.5rem 1.5rem 2rem;
+}
+
+/* Score/round text floating over the top of the scene */
+.scoreboard {
+  position: absolute;
+  top: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  pointer-events: none; /* let clicks fall through to the animal */
+}
+
+.score-line {
+  font-size: clamp(1.9rem, 5vw, 3.1rem);
+  font-weight: 800;
+  color: #142d6b;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65), 0 4px 12px rgba(0, 0, 0, 0.3);
+  letter-spacing: 0.5px;
+}
+
+.round-line {
+  font-size: clamp(1rem, 2.6vw, 1.45rem);
+  font-weight: 700;
+  color: #142d6b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* The play area the animal walks across */
+.stage {
+  position: relative;
+  flex: 1;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.35);
+  min-height: 55vh;
+  cursor: crosshair;
+}
+
+/* left/top/width come from React state in App.jsx, this just handles the
+   constant look and the walking bob */
+.animal {
+  position: absolute;
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.35));
+  cursor: pointer;
+  transition: filter 0.1s ease;
+  user-select: none;
+  animation-name: walk-bob;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.animal:hover {
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.35)) brightness(1.08);
+}
+
+.animal:active {
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.35)) brightness(1.3);
+}
+
+/* Small bob while walking since it's a static photo and can't move its own
+   legs - animation-duration is set per animal in App.jsx */
+@keyframes walk-bob {
+  0%, 100% { transform: translateY(-50%); }
+  50% { transform: translateY(calc(-50% - 4px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animal {
+    animation: none;
+    transform: translateY(-50%);
+  }
+}
+
+/* Flashes white briefly when a photo is taken */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash.show {
+  opacity: 0.85;
+  transition: opacity 0.05s ease-out;
+}
+
+.flash:not(.show) {
+  transition: opacity 0.25s ease-in;
+}
+
+.hint {
+  text-align: center;
+  color: #fff8e6;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+}
